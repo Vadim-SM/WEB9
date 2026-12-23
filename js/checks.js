@@ -1,0 +1,24 @@
+// ТИМЧАСОВО: підключіть на час перевірки й видаліть перед комітом.
+import { normalize, matchesQuery, filterByQuery, applyFilters, calculateStats, countByCategory, compareByTitle, compareByRepsAsc } from './collection.js';
+import { items } from './data.js';
+const t = (title, extra = {}) => ({ title, description: '', category: 'legs', level: 'beginner', reps: 1, addedAt: '2026-01-01', done: false, ...extra });
+console.assert(normalize('  Присід ') === 'присід', 'нормалізація');
+console.assert(matchesQuery(t('Присідання'), 'ПРИСІД'), 'регістр');
+console.assert(matchesQuery(t('Присідання'), '  присід  '), 'пробіли');
+console.assert(matchesQuery(t('Планка'), ''), 'порожній запит');
+console.assert(!matchesQuery(t('Планка'), 'берпі'), 'немає збігу');
+console.assert(matchesQuery(t('А', { description: 'довгий опис' }), 'опис'), 'пошук в описі');
+const names = (list) => list.toSorted(compareByTitle).map((i) => i.title);
+console.assert(names([t('Д'), t('Ґ'), t('Г')]).join() === 'Г,Ґ,Д', 'Г Ґ Д');
+console.assert(names([t('Ж'), t('Є'), t('Е')]).join() === 'Е,Є,Ж', 'Е Є Ж');
+const before = items.map((i) => i.id).join();
+applyFilters(items, { query: 'при', category: 'legs', sort: 'reps-desc' });
+console.assert(items.map((i) => i.id).join() === before, 'вихідний масив не змінено');
+const eq = [t('Б', { reps: 5 }), t('А', { reps: 5 }), t('В', { reps: 1 })].toSorted(compareByRepsAsc);
+console.assert(eq.map((i) => i.title).join() === 'В,Б,А', 'стабільність');
+const empty = calculateStats([]);
+console.assert(empty.average === null && empty.min === null && empty.max === null, 'статистика порожнього масиву');
+console.assert(calculateStats([t('A', { reps: 10 }), t('B', { reps: 20 })]).average === 15, 'середнє');
+console.assert(countByCategory(items).cardio === 0, 'категорія без позицій');
+console.assert(filterByQuery(items, 'zzz').length === 0, 'порожній результат');
+console.log('Перевірки завершено');
